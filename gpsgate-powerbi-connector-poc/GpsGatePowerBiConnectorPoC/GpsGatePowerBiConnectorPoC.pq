@@ -60,7 +60,7 @@ LoadApplications = (apiUrl as text, userApiKey as text) as table =>
     in
         table;
 
-AnotherFunction.Contents = () => "Returns a static string when invoked.";
+AnotherFunction.Contents = (appId as text) => "Returns a static string when invoked.";
 
 // Common library code
 Table.ToNavigationTable = (
