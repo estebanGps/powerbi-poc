@@ -3,7 +3,7 @@
 section GpsGatePowerBiConnectorPoC;
 
 [DataSource.Kind="GpsGatePowerBiConnectorPoC", Publish="GpsGatePowerBiConnectorPoC.Publish"]
-shared GpsGatePowerBiConnectorPoC.Contents = (optional message as text) =>
+shared GpsGatePowerBiConnectorPoC.Contents = (optional GpsGateUrl as text) =>
     let
         objects = #table(
             {"Name", "Key", "Data", "ItemKind", "ItemName", "IsLeaf"},
@@ -21,10 +21,10 @@ shared GpsGatePowerBiConnectorPoC.Contents = (optional message as text) =>
 // Data Source Kind description
 GpsGatePowerBiConnectorPoC = [
     Authentication = [
-        // Key = [],
+        Key = []
         // UsernamePassword = [],
         // Windows = [],
-        Anonymous = []
+        //Anonymous = []
     ],
     Label = "GpsGate Power BI Connector PoC"
 ];
