@@ -2,16 +2,18 @@
 [Version = "1.0.0"]
 section GpsGatePowerBiConnectorPoC;
 
+// Default options
+
 [DataSource.Kind="GpsGatePowerBiConnectorPoC", Publish="GpsGatePowerBiConnectorPoC.Publish"]
 shared GpsGatePowerBiConnectorPoC.Contents = (optional GpsGateUrl as text) =>
     let
+        userApiKey = Extension.CurrentCredential()[Key],
+        fullRestApiUrl = Text.Combine({GpsGateUrl, "/comGpsGate/api/v.1/"}),
         objects = #table(
             {"Name", "Key", "Data", "ItemKind", "ItemName", "IsLeaf"},
             {
-                {"Item1", "item1", #table({"Column1"}, {{"Item1"}}), "Table", "Table", true},
-                {"Item2", "item2", #table({"Column1"}, {{"Item2"}}), "Table", "Table", true},
-                {"Item3", "item3", FunctionCallThatReturnsATable(), "Table", "Table", true},
-                {"MyFunction", "myfunction", AnotherFunction.Contents, "Function", "Function", true}
+                {"Applications", "applications", LoadApplications(fullRestApiUrl, userApiKey), "Table", "Table", true},
+                {"Users", "myfunction", AnotherFunction.Contents, "Function", "Function", true}
             }
         ),
         NavTable = Table.ToNavigationTable(objects, {"Key"}, "Name", "Data", "ItemKind", "ItemName", "IsLeaf")
@@ -45,7 +47,18 @@ GpsGatePowerBiConnectorPoC.Icons = [
 ];
 
 // Utility functions
-FunctionCallThatReturnsATable = () as table => #table({"DynamicColumn"}, {{"Dynamic Value"}});
+LoadApplications = (apiUrl as text, userApiKey as text) as table => 
+    let
+        url = Text.Combine({apiUrl, "applications?FromIndex=0&PageSize=1000"}),
+        headers = [#"Authorization" = userApiKey, #"Accept" = "application/json;"],
+        response = Web.Contents(url, [Headers = headers]),
+        json = Json.Document(response),
+        // applications = json[applications],
+        // #table({"DynamicColumn"}, {{"Dynamic Value"}})
+        // table = Table.FromList(applications, Splitter.SplitByNothing(), null, null, ExtraValues.Error)
+        table = Table.FromRecords(json)
+    in
+        table;
 
 AnotherFunction.Contents = () => "Returns a static string when invoked.";
 
